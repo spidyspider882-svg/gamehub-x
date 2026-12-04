@@ -1,0 +1,20 @@
+UPDATES KAISE CHALTE HAIN (GitHub Releases, free)
+
+EK BAAR KA SETUP
+1. Free GitHub account banao aur gamehub-x naam ki repository (Public sabse aasan hai).
+2. package.json kholo aur YOUR_GITHUB_USERNAME ki jagah apna GitHub username likho.
+3. BUILD_EXE_INSTALLER.bat se ek baar build karo.
+
+HAR NAYE VERSION PAR
+1. package.json mein "version" badlo (misal 5.1.0-beta.2) aur backend\util.py mein VERSION bhi wahi likho.
+2. BUILD_EXE_INSTALLER.bat chalao. "dist" folder mein 3 files banengi:
+   - GAMEHUB X Setup <version>.exe
+   - GAMEHUB X Setup <version>.exe.blockmap
+   - latest.yml
+3. GitHub par: Releases > Draft new release > tag v<version> > beta ke liye "pre-release" tick karo >
+   teeno files upload karo > Publish.
+4. Testers ki app khulne ke 10 second baad aur har 6 ghante baad update check karti hai, chupke se download karti hai,
+   phir "Update ready. RESTART NOW" dikhati hai.
+
+NAYE TESTERS KO: pehle release wali Setup .exe bhej do (ya release page ka link).
+NOTE: Windows "unknown publisher" tab tak dikhayega jab tak code-signing certificate nahi khareedte (v20 se pehle).

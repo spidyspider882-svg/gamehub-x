@@ -1,0 +1,6 @@
+v10.0.0-beta.1  ClipForge Auto Clips: import a link (YouTube/Kick/TikTok/Instagram/Twitch), Autopilot finds best parts, Shorts or best-of video,
+                AI title/description/hashtags, publish helper. New dashboard, Optimizer (Game Mode, background capture off, power plan, per-game GPU/fullscreen, temp cleanup, all restorable),
+                in-game AI overlay (Ctrl+Shift+G) with screenshot understanding (only when you press LOOK), smarter AI agents,
+                validated settings and API key, update flow (available > download > restart), BETA welcome note,
+                backend self-restart, GitHub auto-release (RELEASE.bat), app icon.
+v5.1.0-beta.1   Updater, beta feedback report.   v5.0  Recorder, ClipForge, AI, Creator Center.   v0.1  First version.

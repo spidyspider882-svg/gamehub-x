@@ -1,0 +1,15 @@
+APP KAHAN KAHAN DALNI HAI (fees aur rules badalte rehte hain, dalne se pehle khud check karna)
+
+1. GitHub Releases (abhi, free): beta testers ke liye. Updates yahin se aate hain.
+2. itch.io: indie apps ke liye aasan. Free ya "pay what you want" ya fixed price. Pehle check karo ke Pakistan se payout kaise milta hai.
+3. Gumroad: digital product bechne ke liye. Payout ka tareeqa aur Pakistan ki eligibility pehle verify karo.
+4. Microsoft Store: sabse bharosa wala (Windows warning nahi dikhata) lekin developer account, MSIX packaging aur certification chahiye.
+5. Apni website (GitHub Pages, free): download button + screenshots + Free vs Pro + privacy policy + terms.
+6. Steam: baad mein, jab app mazboot ho (Steam ki fee aur requirements alag hain).
+
+WINDOWS WARNING ("unknown publisher" / SmartScreen)
+- Beta mein normal hai: "More info > Run anyway".
+- Bechne se pehle code-signing certificate lo (isse warning bohot kam hoti hai). Dekho tumhare mulk mein kaun si service milti hai.
+- Agar Windows Defender GAMEHUB X ko hi galat se virus bata de to apna installer microsoft.com/wdsi/filesubmission par "false positive" ke tor par bhej do.
+
+PAISE LENE SE PEHLE: payout, tax, currency aur customer support ka tareeqa pehle se pakka kar lo.

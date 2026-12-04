@@ -1,0 +1,47 @@
+GITHUB PAR DALNE AUR UPDATES BHEJNE KA STEP-BY-STEP GUIDE
+
+A. EK BAAR KA SETUP
+1. GitHub account tumhara pehle se hai (spidyspider882-svg), ye step skip.
+2. Git install karo: git-scm.com/download/win (sab "Next" dabate jao).
+3. Start menu se "Git Bash" kholo aur ye 2 lines chalao (apna naam aur email likho):
+      git config --global user.name "Muhammad Ahmad"
+      git config --global user.email "tumhara-email@example.com"
+4. GitHub par: + (upar right) > New repository
+      Name: gamehub-x      Visibility: Public      (README/gitignore tick NA karo) > Create repository
+   NOTE: Public rakhne se updates sabse aasan chalte hain, lekin code sab ko nazar aata hai. Beta ke liye theek hai.
+   Jab bechne ka waqt aaye (v20) to hum code private aur sirf releases public rakhne ka tareeqa laga denge.
+5. package.json mein username pehle se lag chuka hai (spidyspider882-svg). Is step ko skip karo.
+6. GAMEHUB-X folder mein khali jagah par right-click > "Open Git Bash here" aur ye chalao
+   (USERNAME ki jagah apna username):
+      git init
+      git branch -M main
+      git add -A
+      git commit -m "GAMEHUB X v10 beta 1"
+      git remote add origin https://github.com/spidyspider882-svg/gamehub-x.git
+      git push -u origin main
+   Pehli baar browser mein GitHub login maangega. Login kar do.
+7. GitHub par repository mein: Settings > Actions > General > "Workflow permissions" >
+   "Read and write permissions" chuno > Save.
+
+B. PEHLA RELEASE
+8. Git Bash mein:
+      git tag v10.0.0-beta.1
+      git push --tags
+9. GitHub par repository ka "Actions" tab kholo. "Release" naam ka kaam chalega (5-10 minute). Hara tick aaye to ho gaya.
+10. "Releases" mein ek pre-release milega jisme "GAMEHUB X Setup 10.0.0-beta.1.exe" hai.
+11. Wo Setup .exe download karke APNE laptop par bhi install karo. Updates sirf INSTALL ki hui app ko milte hain
+    (START_GAMEHUB_X.bat wale folder ko nahi). Apna wala folder sirf coding/test ke liye rakho.
+    Dono ko ek saath mat chalao (dono ek hi port use karte hain). Tumhara data (games, settings) dono mein same rehta hai.
+12. Testers ko release page ka link bhej do. Wo Setup .exe download karke install karenge. Pehli baar unhe BETA ka note dikhega.
+
+C. HAR NAYA UPDATE
+13. Code mein tabdili karo, phir RELEASE.bat par double-click karo, naya version number likho (misal 10.0.0-beta.2).
+    Ye khud version badalta hai, GitHub par bhejta hai aur installer build karwata hai.
+    Version number hamesha PEHLE se BADA hona chahiye, warna update nahi aata.
+14. 5-10 minute baad testers ki app mein "Update available" aayega (Home par upar pill mein, aur upar banner mein).
+    Wo DOWNLOAD dabate hain, phir RESTART NOW. Tumhari app mein bhi same.
+15. Koi update rokna ho to Settings mein "Check for updates automatically" band kar sakta hai.
+
+D. AGAR KUCH ATK JAYE
+- Actions tab mein laal cross aaye to us par click karke error dekho aur mujhe bhej do.
+- Update na aaye to: version number bada hai? Release "pre-release" hai? package.json mein username theek hai?

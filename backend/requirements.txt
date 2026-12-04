@@ -1,0 +1,5 @@
+fastapi
+imageio-ffmpeg
+uvicorn
+psutil
+yt-dlp

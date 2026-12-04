@@ -1,0 +1,52 @@
+{
+  "name": "gamehub-x",
+  "version": "10.0.0-beta.1",
+  "description": "GAMEHUB X - Your Games. Your AI. Your Studio.",
+  "main": "electron/main.js",
+  "author": "Muhammad Ahmad",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.gamehubx.app",
+    "productName": "GAMEHUB X",
+    "files": [
+      "electron/**",
+      "renderer/**",
+      "build/icon.ico",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "dist-backend/backend.exe",
+        "to": "backend.exe"
+      }
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "spidyspider882-svg",
+        "repo": "gamehub-x",
+        "releaseType": "prerelease"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "installerIcon": "build/icon.ico"
+    }
+  }
+}

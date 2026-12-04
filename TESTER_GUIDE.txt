@@ -1,0 +1,17 @@
+GAMEHUB X BETA - Tester ke liye guide
+
+1. Install: "GAMEHUB X Setup ... .exe" par double-click karo aur steps follow karo.
+   Windows "unknown publisher" keh sakta hai. Ye beta ke liye normal hai: "More info" dabao, phir "Run anyway".
+2. Pehli baar BETA ka note aayega. "GOT IT" dabao. GAMEHUB X Steam/Epic ke games khud dhoondh leta hai. Baqi "+ ADD GAME" se.
+3. Ye try karo aur batao kya ajeeb ya confusing laga:
+   - Game chalao (band karne ke baad playtime count hua?)
+   - Optimizer page: "OPTIMIZE MY PC" dabao. Phir "RESTORE ORIGINAL" se wapas karke dekho.
+   - Performance: Game Boost try karo.
+   - Recorder: 1 minute record karo (borderless-windowed mein). Video smooth? Awaz aayi?
+   - ClipForge: Find highlights, 1 Shorts aur 1 16:9 clip export karo.
+   - AI Companion: "Why is my game lagging?" poochho. Game chalate waqt Ctrl+Shift+G dabao (in-game companion).
+4. Kuch kharab ho to: Settings > Beta feedback > likho kya hua > CREATE REPORT > COPY, phir developer ko bhej do.
+   Kuch bhi khud se kahin nahi jata.
+5. Updates: Home par ya upar "Update available" aaye to DOWNLOAD, phir RESTART NOW.
+
+GAMEHUB X aapki game files ko kabhi change ya delete nahi karta.

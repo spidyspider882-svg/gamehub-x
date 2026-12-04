@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>GAMEHUB X Companion</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src http://127.0.0.1:8765; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:transparent;font:13px "Segoe UI",sans-serif;color:#E8EAF2}
+#ov{margin:8px;height:calc(100vh - 16px);display:flex;flex-direction:column;background:rgba(10,13,24,.93);border:1px solid #3B4470;border-radius:16px;box-shadow:0 0 30px rgba(124,58,237,.45);overflow:hidden}
+#hd{display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(90deg,rgba(168,85,247,.4),rgba(34,211,238,.2));-webkit-app-region:drag;font:700 14px Bahnschrift,"Segoe UI";letter-spacing:.1em}
+#hd span{flex:1;font:500 11px "Segoe UI";color:#C4B5FD;letter-spacing:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+button{-webkit-app-region:no-drag;border:0;border-radius:8px;padding:7px 10px;background:#22D3EE;color:#04202A;font:700 11px Bahnschrift,"Segoe UI";letter-spacing:.06em;cursor:pointer}
+button.g{background:#1B2140;color:#E8EAF2}
+#log{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+.m{padding:8px 10px;border-radius:12px;background:#141A33;white-space:pre-wrap;line-height:1.4}.m.u{align-self:flex-end;background:#12414B}
+#tip{padding:0 10px;color:#FCD34D;font-size:12px}
+#row{display:flex;gap:6px;padding:10px}
+input{flex:1;min-width:0;background:#0E1224;border:1px solid #2A3254;color:#fff;border-radius:8px;padding:8px}
+</style></head>
+<body><div id="ov"><div id="hd">GAMEHUB X<span id="gm">Companion</span><button class="g" id="x" aria-label="Hide">X</button></div>
+<div id="log" aria-live="polite"></div><div id="tip"></div>
+<div id="row"><input id="q" placeholder="Ask your companion..." aria-label="Question"><button class="g" id="mic">MIC</button><button class="g" id="look">LOOK</button><button id="go">GO</button></div></div>
+<script src="overlay.js"></script></body></html>
