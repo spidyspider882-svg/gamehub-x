@@ -1,0 +1,27 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build backend
+        run: |
+          pip install -r backend/requirements.txt pyinstaller
+          pyinstaller --onefile --noconsole --name backend --distpath dist-backend --collect-submodules uvicorn --collect-submodules anyio --collect-all imageio_ffmpeg --collect-all yt_dlp backend/main.py
+      - name: Build and publish installer
+        run: |
+          npm install --no-audit --no-fund
+          npx electron-builder --win --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
