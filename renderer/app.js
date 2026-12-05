@@ -186,7 +186,7 @@ const PAGES = {
       html: `<h1>Settings</h1>${f('Look', '', `<input type="color" id="acc" value="${cfg.accent}" aria-label="Accent color">`)}
     ${f('Game folders', 'Each sub-folder inside is treated as one game. GAMEHUB X only reads these folders, never changes them.', `<div style="margin:6px 0">${cfg.folders.map((x, i) => `<div class="row between" style="margin-bottom:6px"><span>${esc(x)}</span><button class="btn sm ghost" data-rmf="${i}">Remove</button></div>`).join('') || '<span class="lbl">None added</span>'}</div><button class="btn sm" data-act="addfolder">+ ADD FOLDER</button>`)}
     ${f('Recording', 'Where recordings and clips are saved: ' + esc(cfg.rec_dir || 'Videos\\GAMEHUBX (default)'), `<div class="acts"><button class="btn sm ghost" data-act="recdir">CHANGE FOLDER</button><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-chk="auto_record" ${cfg.auto_record ? 'checked' : ''}> Start recording when I press Play</label></div>`)}
-    ${f('AI (Gemini)', 'Your key is encrypted with Windows and stays on this PC. It is only used when you ask the AI something. Get a free key at aistudio.google.com.', `<div class="row"><input type="text" id="key" placeholder="${cfg.has_key ? 'Key saved. Paste a new one to replace it' : 'Paste Gemini API key'}" autocomplete="off"><button class="btn sm" data-act="savekey">SAVE KEY</button><button class="btn sm ghost" data-act="clearkey">REMOVE</button></div><div class="row" style="margin-top:10px"><input type="text" id="model" value="${esc(cfg.model)}" aria-label="Model name"><button class="btn sm ghost" data-act="savemodel">SAVE MODEL</button></div><label style="display:flex;gap:8px;margin-top:10px"><input type="checkbox" data-chk="speak" ${cfg.speak ? 'checked' : ''}> Speak answers aloud in Active mode</label><div class="sub" style="margin-top:8px">Only a key that Google accepts is saved. Press Ctrl+Shift+G while playing (borderless-windowed) to show the in-game companion. It is a separate window and never touches the game.</div>`)}
+    ${f('AI (Gemini)', 'Your key is encrypted with Windows and stays on this PC. It is only used when you ask the AI something. Get a free key at aistudio.google.com.', `<div class="row"><input type="text" id="key" placeholder="${cfg.has_key ? 'Key saved. Paste a new one to replace it' : 'Paste Gemini API key'}" autocomplete="off"><button class="btn sm" data-act="savekey">SAVE KEY</button><button class="btn sm ghost" data-act="clearkey">REMOVE</button><button class="btn sm ghost" data-act="aitest">TEST AI</button></div><div class="sub" id="aitest" style="margin-top:8px"></div><div class="row" style="margin-top:10px"><input type="text" id="model" value="${esc(cfg.model)}" aria-label="Model name"><button class="btn sm ghost" data-act="savemodel">SAVE MODEL</button></div><label style="display:flex;gap:8px;margin-top:10px"><input type="checkbox" data-chk="speak" ${cfg.speak ? 'checked' : ''}> Speak answers aloud in Active mode</label><div class="sub" style="margin-top:8px">Only a key that Google accepts is saved. Press Ctrl+Shift+G while playing (borderless-windowed) to show the in-game companion. It is a separate window and never touches the game.</div>`)}
     ${f('Clip Mind AI', 'Program path: ' + esc(cfg.clipmind || 'not set'), `<button class="btn sm ghost" data-act="clipmindpath">CHOOSE PROGRAM (.exe)</button>`)}
     ${f('Updates', 'You choose when to download and when to restart.', `<label style="display:flex;gap:8px;margin-bottom:8px"><input type="checkbox" data-chk="auto_update" ${cfg.auto_update ? 'checked' : ''}> Check for updates automatically</label><div id="upmsg" class="lbl" style="margin:6px 0">${esc(upd.msg || 'Version ' + (cfg.version || ''))}</div><div class="acts"><button class="btn sm" data-act="upcheck">CHECK FOR UPDATES</button><button class="btn sm ghost" data-act="updl">DOWNLOAD</button><button class="btn sm ghost" data-act="upinstall">RESTART AND UPDATE</button></div>`)}
     ${f('Beta feedback', 'Found a problem? Describe it and create a report. Check what it says, then send it to the developer yourself. Nothing is sent automatically, and it has no keys or passwords.', `<textarea id="fb" placeholder="What happened? What were you doing?"></textarea><div class="acts" style="margin:8px 0"><button class="btn sm" data-act="fbmake">CREATE REPORT</button><button class="btn sm ghost" data-act="fbcopy">COPY</button></div><pre class="out" id="fbout"></pre>`)}
@@ -249,21 +249,21 @@ async function loadBoost() {
 }
 async function sendAI() {
   const q = $('#aiq'), t = q.value.trim(); if (!t) return; q.value = '';
-  const hist8 = aiLog.filter(m => m.t).slice(-8).map(m => ({ role: m.r === 'u' ? 'user' : 'model', text: m.t }));
+  const hist8 = aiLog.filter(m => m.t && !m.bad).slice(-8).map(m => ({ role: m.r === 'u' ? 'user' : 'model', text: m.t }));
   aiLog.push({ r: 'u', t }); aiLog.push({ r: 'm', t: 'Thinking...' }); drawChat();
   try {
     const r = await api('/ai/chat', 'POST', { message: t, history: hist8, game_id: +($('#aig')?.value) || null });
-    aiLog[aiLog.length - 1] = { r: 'm', t: r.reply, ag: r.agents }; drawChat();
+    aiLog[aiLog.length - 1] = { r: 'm', t: r.reply, ag: r.agents, bad: r.error }; drawChat();
     if (cfg.ai_mode === 'active' && cfg.speak && window.speechSynthesis) speechSynthesis.speak(new SpeechSynthesisUtterance(r.reply.slice(0, 500)));
-  } catch (e) { aiLog[aiLog.length - 1] = { r: 'm', t: e.message }; drawChat(); }
+  } catch (e) { aiLog[aiLog.length - 1] = { r: 'm', t: e.message, bad: true }; drawChat(); }
 }
 async function lookAI() {
   const img = await window.gx.capture(); if (!img) return toast('Could not capture the screen');
   const q = $('#aiq'), t = (q && q.value.trim()) || 'What is happening and what should I do?'; if (q) q.value = '';
-  const h8 = aiLog.filter(m => m.t).slice(-8).map(m => ({ role: m.r === 'u' ? 'user' : 'model', text: m.t }));
+  const h8 = aiLog.filter(m => m.t && !m.bad).slice(-8).map(m => ({ role: m.r === 'u' ? 'user' : 'model', text: m.t }));
   aiLog.push({ r: 'u', t: t + ' (screenshot shared)' }); aiLog.push({ r: 'm', t: 'Looking...' }); drawChat();
-  try { const r = await api('/ai/vision', 'POST', { message: t, image: img, history: h8 }); aiLog[aiLog.length - 1] = { r: 'm', t: r.reply, ag: r.agents }; }
-  catch (e) { aiLog[aiLog.length - 1] = { r: 'm', t: e.message }; }
+  try { const r = await api('/ai/vision', 'POST', { message: t, image: img, history: h8 }); aiLog[aiLog.length - 1] = { r: 'm', t: r.reply, ag: r.agents, bad: r.error }; }
+  catch (e) { aiLog[aiLog.length - 1] = { r: 'm', t: e.message, bad: true }; }
   drawChat();
 }
 function mic() {
@@ -342,6 +342,7 @@ const H = {
     else if (v === 'recdir') { const f = await window.gx.pickFolder(); if (f) { cfg.rec_dir = f; await api('/settings', 'POST', { rec_dir: f }); render(); } }
     else if (v === 'savekey') { const k = $('#key').value.trim(); if (!k) return toast('Paste your key first'); await api('/settings', 'POST', { gemini_key: k }); cfg.has_key = true; toast('Key saved securely'); render(); }
     else if (v === 'clearkey') { await api('/settings', 'POST', { gemini_key: '' }); cfg.has_key = false; toast('Key removed'); render(); }
+    else if (v === 'aitest') { const o = $('#aitest'); o.textContent = 'Testing...'; const r = await api('/ai/test', 'POST', {}); o.textContent = r.ok ? 'AI works. Answered by: ' + r.model_used : r.text; }
     else if (v === 'savemodel') { cfg.model = $('#model').value.trim() || 'gemini-flash-latest'; await api('/settings', 'POST', { model: cfg.model }); toast('Model saved'); }
     else if (v === 'crgo') {
       const out = $('#crout'); out.textContent = 'Writing...';

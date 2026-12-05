@@ -2,7 +2,7 @@ import os, json, sqlite3, threading, base64, ctypes
 from ctypes import wintypes
 from pathlib import Path
 
-VERSION = "10.0.0-beta.2"
+VERSION = "10.0.0-beta.3"
 DATA = Path(os.environ.get("APPDATA", Path.home())) / "GAMEHUBX"
 DATA.mkdir(parents=True, exist_ok=True)
 DB = DATA / "gamehub.db"

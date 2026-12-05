@@ -13,14 +13,14 @@ function draw() {
   });
   e.scrollTop = e.scrollHeight;
 }
-const hist = () => log.filter(m => m.t && !m.pending).slice(-8).map(m => ({ role: m.r === 'u' ? 'user' : 'model', text: m.t }));
+const hist = () => log.filter(m => m.t && !m.pending && !m.bad).slice(-8).map(m => ({ role: m.r === 'u' ? 'user' : 'model', text: m.t }));
 function speak(t) { if (cfg.ai_mode === 'active' && cfg.speak && window.speechSynthesis) speechSynthesis.speak(new SpeechSynthesisUtterance(t.slice(0, 400))); }
 async function ask(text, image) {
   const h = hist(); log.push({ r: 'u', t: image ? text + ' (screenshot shared)' : text }); log.push({ r: 'm', t: 'Thinking...', pending: true }); draw();
   try {
     const r = image ? await api('/ai/vision', 'POST', { message: text, image, history: h }) : await api('/ai/chat', 'POST', { message: text, history: h });
-    log[log.length - 1] = { r: 'm', t: r.reply }; speak(r.reply);
-  } catch (e) { log[log.length - 1] = { r: 'm', t: e.message }; }
+    log[log.length - 1] = { r: 'm', t: r.reply, bad: r.error }; if (!r.error) speak(r.reply);
+  } catch (e) { log[log.length - 1] = { r: 'm', t: e.message, bad: true }; }
   draw();
 }
 function send() { const q = $('#q'), t = q.value.trim(); if (t) { q.value = ''; ask(t); } }
