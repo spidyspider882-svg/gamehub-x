@@ -18,7 +18,7 @@ jobs:
       - name: Build backend
         run: |
           pip install -r backend/requirements.txt pyinstaller
-          pyinstaller --onefile --noconsole --name backend --distpath dist-backend --collect-submodules uvicorn --collect-submodules anyio --collect-all imageio_ffmpeg --collect-all yt_dlp backend/main.py
+          pyinstaller --noconfirm --name backend --distpath dist-backend --hidden-import util --hidden-import sysmon --hidden-import recorder --hidden-import clipforge --hidden-import ai --hidden-import optimizer --collect-submodules uvicorn --collect-submodules anyio --collect-all imageio_ffmpeg --collect-all yt_dlp backend/main.py
       - name: Build and publish installer
         run: |
           npm install --no-audit --no-fund
