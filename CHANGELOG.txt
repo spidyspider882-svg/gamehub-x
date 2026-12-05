@@ -1,3 +1,5 @@
+v10.0.0-beta.2  Fix: engine start in the installed app. Engine now ships as a folder (faster start, fewer antivirus false alarms),
+                the window waits up to 2 minutes for the engine, engine log saved to %APPDATA%\GAMEHUBX\backend.log.
 v10.0.0-beta.1  ClipForge Auto Clips: import a link (YouTube/Kick/TikTok/Instagram/Twitch), Autopilot finds best parts, Shorts or best-of video,
                 AI title/description/hashtags, publish helper. New dashboard, Optimizer (Game Mode, background capture off, power plan, per-game GPU/fullscreen, temp cleanup, all restorable),
                 in-game AI overlay (Ctrl+Shift+G) with screenshot understanding (only when you press LOOK), smarter AI agents,

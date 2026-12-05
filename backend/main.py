@@ -360,6 +360,11 @@ def _quit():
 if __name__ == "__main__":
     import atexit
     atexit.register(_quit)
-    init()
-    sysmon.start()
-    uvicorn.run(app, host="127.0.0.1", port=int(os.environ.get("GX_PORT", 8765)), log_config=None)
+    try:
+        init()
+        sysmon.start()
+        uvicorn.run(app, host="127.0.0.1", port=int(os.environ.get("GX_PORT", 8765)), log_config=None)
+    except BaseException:
+        traceback.print_exc()  # goes to backend.log
+        logging.error("ENGINE CRASH\n%s", traceback.format_exc())
+        raise

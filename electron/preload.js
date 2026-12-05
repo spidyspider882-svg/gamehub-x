@@ -2,6 +2,8 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('gx', {
   pickFile: kind => ipcRenderer.invoke('pick-file', kind),
   pickFolder: () => ipcRenderer.invoke('pick-folder'),
+  engineState: () => ipcRenderer.invoke('engine-state'),
+  engineLog: () => ipcRenderer.invoke('engine-log'),
   capture: () => ipcRenderer.invoke('capture'),
   toggleOverlay: () => ipcRenderer.invoke('overlay-toggle'),
   checkUpdate: () => ipcRenderer.invoke('upd-check'),

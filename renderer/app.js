@@ -358,6 +358,7 @@ const H = {
     else if (v === 'tempclean') { if (confirm('Delete temporary files older than 2 days?')) { const r = await api('/opt/temp', 'POST', {}); toast('Freed ' + r.freed_mb + ' MB'); loadOpt(); } }
     else if (v === 'ack') { await api('/settings', 'POST', { seen_version: cfg.version }); cfg.seen_version = cfg.version; $('#modal').innerHTML = ''; }
     else if (v === 'retry') location.reload();
+    else if (v === 'copylog') { await navigator.clipboard.writeText($('#elog').textContent); toast('Copied. Send it to the developer'); }
     else if (v === 'fbmake') { const r = await api('/report', 'POST', { note: $('#fb').value }); $('#fbout').textContent = r.text; toast('Report saved on your Desktop as GAMEHUBX_report.txt'); }
     else if (v === 'fbcopy') { const t = $('#fbout').textContent; if (!t) return toast('Create the report first'); await navigator.clipboard.writeText(t); toast('Copied. Paste it in your message to the developer'); }
     else if (v === 'crcopy') { await navigator.clipboard.writeText($('#crout').textContent); toast('Copied'); }
@@ -376,9 +377,14 @@ document.addEventListener('change', e => {
 });
 
 (async function start() {
+  $('#main').innerHTML = '<div class="glass empty"><h1>Starting GAMEHUB X...</h1><p>Getting the engine ready. The first start can take up to a minute.</p></div>';
+  for (let i = 0; i < 120; i++) {
+    try { await api('/health'); break; }
+    catch (e) { if (i % 3 === 2) { const s = await window.gx.engineState().catch(() => null); if (s && !s.alive && s.restarts >= 3) break; } await new Promise(r => setTimeout(r, 1000)); }
+  }
   try { cfg = await api('/settings'); applyAccent(); await load(); if (!games.length) { await api('/scan', 'POST'); await load(); } } catch (e) { toast('Backend not ready: ' + e.message); }
   if (window.gx.onUpdate) window.gx.onUpdate(showUpd);
-  if (!cfg.version) { $('#main').innerHTML = '<div class="glass empty"><h1>GAMEHUB X could not start its engine</h1><p>Close the app and open it again. If it keeps happening, restart your PC, then use Settings > Beta feedback after it opens.</p><button class="btn" data-act="retry">TRY AGAIN</button></div>'; return; }
+  if (!cfg.version) { $('#main').innerHTML = '<div class="glass empty"><h1>GAMEHUB X could not start its engine</h1><p>Close the app and open it again. If it keeps happening, restart your PC. Your antivirus may be blocking backend.exe. Details are saved in %APPDATA%\\GAMEHUBX\\backend.log</p><button class="btn" data-act="retry">TRY AGAIN</button> <button class="btn ghost" data-act="copylog">COPY ERROR DETAILS</button><pre class="out" id="elog" style="text-align:left;max-height:230px;overflow:auto;font-size:11px;margin-top:14px"></pre></div>'; $('#elog').textContent = await window.gx.engineLog().catch(() => ''); return; }
   render(); let n = 0;
   if (cfg.seen_version !== cfg.version) $('#modal').innerHTML = '<div class="modal" role="dialog" aria-label="Beta notice"><div class="glass"><h2>Welcome to GAMEHUB X BETA</h2><div style="line-height:1.6">This is a <b>beta</b> version. It works, but you may find bugs, and things can change.<br><br>Please try the features and tell us what feels wrong. If something breaks: <b>Settings &gt; Beta feedback &gt; Create report</b>, then send it to the developer.<br><br>Updates arrive here automatically. GAMEHUB X never changes or deletes your game files. Recording, screenshots and the microphone only work when you press the button.</div><div class="acts"><button class="btn" data-act="ack">GOT IT</button></div></div></div>';
   setInterval(async () => {

@@ -18,15 +18,18 @@ const readCfg = () => { try { return JSON.parse(fs.readFileSync(CFG(), 'utf8'));
 const writeCfg = c => { try { fs.writeFileSync(CFG(), JSON.stringify(c)); } catch (_) {} };
 
 function startBackend() {
-  py = app.isPackaged
-    ? spawn(path.join(process.resourcesPath, 'backend.exe'), [], { windowsHide: true })
-    : spawn(path.join(__dirname, '..', 'venv', 'Scripts', 'python.exe'), [path.join(__dirname, '..', 'backend', 'main.py')], { windowsHide: true });
-  py.on('error', e => console.error('Backend failed:', e));
-  py.on('exit', () => { if (!closing && restarts < 3) { restarts++; setTimeout(startBackend, 1000); } }); // self-heal
-}
-function waitBackend(cb, n = 0) {
-  http.get(`http://127.0.0.1:${PORT}/api/health`, r => { r.resume(); cb(); })
-    .on('error', () => (n > 80 ? cb() : setTimeout(() => waitBackend(cb, n + 1), 500)));
+  // The engine's output goes to %APPDATA%\GAMEHUBX\backend.log so a problem can always be diagnosed.
+  const dir = path.join(app.getPath('appData'), 'GAMEHUBX');
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, 'backend.log');
+  let flag = 'a'; try { if (fs.statSync(file).size > 1e6) flag = 'w'; } catch (_) {}
+  const log = fs.openSync(file, flag);
+  const exe = app.isPackaged ? path.join(process.resourcesPath, 'backend', 'backend.exe') : path.join(__dirname, '..', 'venv', 'Scripts', 'python.exe');
+  const args = app.isPackaged ? [] : [path.join(__dirname, '..', 'backend', 'main.py')];
+  fs.writeSync(log, '\n--- start ' + new Date().toISOString() + ' ' + exe + '\n');
+  py = spawn(exe, args, { windowsHide: true, stdio: ['ignore', log, log] });
+  py.on('error', e => { try { fs.writeSync(log, 'SPAWN ERROR: ' + e + '\n'); } catch (_) {} });
+  py.on('exit', code => { try { fs.writeSync(log, 'ENGINE EXITED code=' + code + '\n'); } catch (_) {} if (!closing && restarts < 3) { restarts++; setTimeout(startBackend, 1500); } }); // self-heal
 }
 function createWindow() {
   win = new BrowserWindow({
@@ -75,6 +78,8 @@ ipcMain.handle('capture', async () => {
     return src[0] ? src[0].thumbnail.toJPEG(70).toString('base64') : null;
   } finally { if (wasOpen) overlay.showInactive(); }
 });
+ipcMain.handle('engine-state', () => ({ restarts, alive: !!py && py.exitCode === null && py.signalCode === null }));
+ipcMain.handle('engine-log', () => { try { const b = fs.readFileSync(path.join(app.getPath('appData'), 'GAMEHUBX', 'backend.log')); return b.slice(-2500).toString('utf8'); } catch (_) { return 'No engine log yet.'; } });
 ipcMain.handle('overlay-toggle', () => toggleOverlay());
 ipcMain.handle('overlay-hide', () => { if (overlay && !overlay.isDestroyed()) overlay.hide(); });
 
@@ -100,7 +105,7 @@ app.whenReady().then(() => {
   // microphone is only used when the player presses a mic button
   session.defaultSession.setPermissionRequestHandler((_wc, perm, cb) => cb(perm === 'media'));
   startBackend();
-  waitBackend(() => { createWindow(); initUpdater(); });
+  createWindow(); initUpdater(); // the window waits for the engine itself, so a slow first start is fine
   globalShortcut.register('Control+Shift+G', toggleOverlay);
 });
 app.on('will-quit', () => globalShortcut.unregisterAll());
